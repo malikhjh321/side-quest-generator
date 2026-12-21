@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Side Quest Generator</title>
+  <style>
+    :root {
+      --primary: #194381; /* Iqra Navy */
+      --primary-hover: #123160;
+      --accent: #2e7d32;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #212529;
+      --border: #dbe2ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+      margin-top: 10px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #f0f2f5;
+      padding-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .header p {
+      font-size: 0.8rem;
+      color: #6c757d;
+      margin: 4px 0 0 0;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #fafbfc;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    button {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Quest Card Display */
+    .quest-card {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      border: 2px dashed var(--primary);
+      background: #f0f5fc;
+      display: none;
+    }
+
+    .quest-card.visible {
+      display: block;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .quest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .xp-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: #e8f5e9;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .quest-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #111;
+      margin: 8px 0;
+    }
+
+    .quest-meta {
+      font-size: 0.8rem;
+      color: #555;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      border-top: 1px solid #dce4ef;
+      padding-top: 8px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Side Quest Generator</h1>
+    <p>Project Prototype</p>
+  </div>
+
+  <form id="questForm">
+    <div class="form-group">
+      <label for="goal">Task name (Optional, can add random task according to ur catogory):</label>
+      <input type="text" id="goal" placeholder="e.g., Read Module 2 or 10 Pushups">
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category:</label>
+      <select id="category">
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="availableTime">Time allocation:</label>
+      <select id="availableTime">
+        <option value="15">15 Minutes</option>
+        <option value="30" selected>30 Minutes</option>
+        <option value="45">45 Minutes</option>
+        <option value="60">60 Minutes</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="difficulty">task Difficulty:</label>
+      <select id="difficulty">
+        {% for diff in difficulties %}
+          <option value="{{ diff }}">{{ diff }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" id="generateBtn">Generate Side Quest</button>
+  </form>
+
+  <!-- Output Quest Display -->
+  <div id="questCard" class="quest-card">
+    <div class="quest-header">
+      <span class="badge" id="cardCategory">Study</span>
+      <span class="xp-badge" id="cardXp">+50 XP</span>
+    </div>
+    <div class="quest-title" id="cardTitle">Quest Title Here</div>
+    <div class="quest-meta">
+      <span>Duration: <strong id="cardTime">30</strong> mins</span>
+      <span>Difficulty: <strong id="cardDiff">Medium</strong></span>
+      <span>ID: <strong id="cardId">#001</strong></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('questForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const payload = {
+      goal: document.getElementById('goal').value,
+      category: document.getElementById('category').value,
+      available_time: document.getElementById('availableTime').value,
+      difficulty: document.getElementById('difficulty').value
+    };
+
+    try {
+      const response = await fetch('/api/generate-quest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        const q = data.quest;
+        document.getElementById('cardTitle').innerText = q.title;
+        document.getElementById('cardCategory').innerText = q.category;
+        document.getElementById('cardTime').innerText = q.time_required;
+        document.getElementById('cardDiff').innerText = q.difficulty;
+        document.getElementById('cardId').innerText = q.id;
+        document.getElementById('cardXp').innerText = `+${q.xp_reward} XP`;
+
+        const card = document.getElementById('questCard');
+        card.classList.remove('visible');
+        void card.offsetWidth; // Trigger reflow for animation
+        card.classList.add('visible');
+      }
+    } catch (err) {
+      alert("Error communicating with the Python backend server.");
+      console.error(err);
+    }
+  });
+</script>
+
+</body>
+</html>
